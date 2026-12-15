@@ -39,18 +39,41 @@ header p{margin:8px 0 0;max-width:62ch;font-size:17px}
 
 <style>
 .intro{border-bottom:3px solid var(--line)}
-.intro .in{max-width:1240px;margin:0 auto;padding:12px 16px;display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.intro .in{max-width:1240px;margin:0 auto;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.intro .item{border-left:5px solid var(--green);padding:2px 0 2px 12px}
+.intro .item.r{border-left-color:var(--red)}
 .intro p{margin:0;font-size:15px;line-height:1.45}
 .intro .tag{display:inline-block;font-weight:800;padding:0 8px;border-radius:4px;margin-right:6px}
 .intro .ta{background:var(--tint);color:var(--gdeep)}
 .intro .tr{background:var(--pink);color:var(--pinkink)}
+.intro .fx{font-size:14px;margin-top:4px;font-variant-numeric:tabular-nums}
+.intro .fx b{font-weight:800}
 .intro .aviso{color:var(--soft);font-size:14px}
-@media(min-width:760px){.intro .in{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.intro .aviso{grid-column:1/-1}}
+.intro details{font-size:14px}
+.intro summary{cursor:pointer;font-weight:700;color:var(--gdeep);min-height:32px;display:flex;align-items:center}
+.intro details ul{margin:4px 0 0;padding-left:20px;display:grid;gap:4px}
+@media(min-width:760px){.intro .in{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:24px}.intro .aviso,.intro details{grid-column:1/-1}}
 </style>
 <section class="intro" aria-label="O que é acurácia e o que é recall"><div class="in">
-<p><span class="tag ta">Acurácia</span>De todas as decisões, quantas estavam certas? É a nota geral: conta os acertos dos dois lados.</p>
-<p><span class="tag tr">Recall</span>Dos culpados que existiam, quantos ele pegou? Olha só para o que precisava ser encontrado.</p>
-<p class="aviso">Por que as duas? Se o que você procura é raro, a acurácia engana: veja o exemplo "Segurança preguiçoso", com 96% de acurácia e 0% de recall.</p>
+<div class="item">
+<p><span class="tag ta">Acurácia</span><b>De todas as decisões, quantas estavam certas?</b> É a nota geral do detector. Conta os dois tipos de acerto: pegar um culpado e deixar um inocente em paz.</p>
+<p class="fx"><b>Fórmula:</b> (culpados pegos + inocentes deixados em paz) ÷ total de casos</p>
+</div>
+<div class="item r">
+<p><span class="tag tr">Recall</span><b>Dos culpados que existiam, quantos ele pegou?</b> Olha só para o que precisava ser encontrado e ignora os inocentes. Recall de 100% quer dizer que nenhum culpado escapou.</p>
+<p class="fx"><b>Fórmula:</b> culpados pegos ÷ culpados que existiam</p>
+</div>
+<p class="aviso"><b>Por que olhar as duas?</b> Quando o que você procura é raro, a acurácia sozinha engana. Um detector que não pega nada ainda acerta quase tudo, porque quase todo mundo é inocente.</p>
+<details>
+<summary>Ver exemplo completo</summary>
+<ul>
+<li>Uma festa tem <b>100 pessoas</b>: <b>4 ladrões</b> e 96 convidados.</li>
+<li>Um segurança preguiçoso deixa todo mundo entrar. Ele acerta os 96 convidados e erra os 4 ladrões.</li>
+<li><b>Acurácia:</b> 96 ÷ 100 = <b>96%</b>. Parece ótimo.</li>
+<li><b>Recall:</b> 0 ÷ 4 = <b>0%</b>. Nenhum ladrão foi pego: o segurança é inútil.</li>
+<li>O contrário também acontece: um segurança exagerado que barra todo mundo tem recall de 100%, mas acusa todos os convidados. Por isso as duas notas precisam ser lidas juntas.</li>
+</ul>
+</details>
 </div></section>
 
 <style>
