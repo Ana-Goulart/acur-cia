@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculadora de acurácia e recall</title>
+<meta name="claude:search" content="Calculadora didática de acurácia e recall para qualquer detector: você dá nome ao detector e ao que ele procura, informa o total de casos, quantos culpados existiam, quantos ele pegou e quantos inocentes acusou por engano, e vê acertos, erros, um passo a passo numerado de como cada conta foi feita, um desenho com cada caso e um veredito. Traz exemplos prontos como segurança de festa, filtro de spam, teste de doença e firewall. Parecida com uma calculadora de matriz de confusão.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#04140d);--ink:light-dark(#0b0b0b,#e6f4ec);--soft:light-dark(#4a4a4a,#a9c9b8);--green:light-dark(#00a86b,#22c58a);--gdeep:light-dark(#006b45,#7fe3b9);--pink:light-dark(#ffd6e0,#3a1c25);--pinkink:light-dark(#7a1f38,#ffc2d1);--line:light-dark(#0b0b0b,#2f5a45);--tint:light-dark(#e3f6ec,#0f3324);--red:#d6345a;--warn:light-dark(#8a4b00,#ffc46b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-weight:800;line-height:1.05;margin:0}
+button,input{font:inherit;font-size:16px;color:var(--ink)}
+button{min-height:44px;padding:0 14px;border:2px solid var(--line);background:var(--bg);border-radius:6px;cursor:pointer;font-weight:700}
+input{min-height:44px;border:1.5px solid var(--line);border-radius:6px;background:var(--bg);padding:0 10px;width:100%}
+button:focus-visible,input:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+.small{font-size:13px;color:var(--soft)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--green);color:#04140d;border-bottom:3px solid var(--line)}
+header .in{max-width:1240px;margin:0 auto;padding:24px 16px 20px}
+header h1{font-size:clamp(32px,5vw,48px)}
+header p{margin:8px 0 0;max-width:62ch;font-size:17px}
+.pre{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.pre button{background:#fff;color:#04140d;border-color:#04140d}
+</style>
+<header><div class="in">
+<h1>Calculadora de acurácia e recall</h1>
+<p>Dê um nome ao seu detector, digite quatro números e veja quanto ele acertou, quanto errou e se a nota dele engana.</p>
+<div class="pre" id="pre"></div>
+</div></header>
+
+<style>
+main{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.4fr);border-bottom:3px solid var(--line)}
+.lado{padding:24px 16px 28px}
+.lado+.lado{border-left:3px solid var(--line)}
+.f{display:grid;gap:12px;margin-top:14px}
+.f label{display:grid;gap:4px;font-weight:700;font-size:15px}
+.f .dup{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.f fieldset{border:2px solid var(--line);border-radius:6px;padding:12px;display:grid;gap:12px;margin:0}
+.f legend{font-weight:800;padding:0 6px}
+.err{color:var(--red);font-size:14px;font-weight:700;min-height:1em}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}.lado+.lado{border-left:0;border-top:3px solid var(--line)}}
+</style>
+<main>
+<section class="lado">
+<h2>Seu detector</h2>
+<form class="f" id="form" onsubmit="return false">
+<label>Nome do detector<input id="nome" maxlength="60"></label>
+<div class="dup">
+<label>O que ele procura<input id="alvo" maxlength="30"></label>
+<label>O resto se chama<input id="resto" maxlength="30"></label>
+</div>
+<label>Total de casos analisados<input id="total" type="number" inputmode="numeric" min="1" step="1"></label>
+<fieldset><legend id="lgC">Os culpados</legend>
+<label><span id="lbExist">Quantos existiam</span><input id="exist" type="number" inputmode="numeric" min="0" step="1"></label>
+<label><span id="lbPegos">Quantos ele pegou</span><input id="pegos" type="number" inputmode="numeric" min="0" step="1"></label>
+</fieldset>
+<fieldset><legend id="lgI">Os inocentes</legend>
+<label><span id="lbAcus">Quantos ele acusou por engano</span><input id="acus" type="number" inputmode="numeric" min="0" step="1"></label>
+</fieldset>
+<div class="err" id="err" role="alert"></div>
+</form>
+</section>
+
+<style>
+.big{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:14px}
+.card{border:3px solid var(--line);border-radius:8px;padding:14px 16px}
+.card.ac{background:var(--tint)}
+.card.rc{background:var(--pink);color:var(--pinkink);border-color:var(--pinkink)}
+.card .v{font-size:clamp(44px,7vw,64px);font-weight:800;line-height:1}
+.card .t{font-weight:800;font-size:18px;margin-top:4px}
+.card .q{font-size:14px}
+.card .conta{font-size:15px;margin-top:10px;border-top:1.5px solid currentColor;padding-top:8px}
+.ver{margin:14px 0 0;padding:12px 14px;border-radius:8px;background:var(--ink);color:var(--bg);font-weight:700;font-size:17px}
+.cont{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px}
+.ct{border:2px solid var(--line);border-radius:6px;padding:8px 10px}
+.ct .n{font-size:26px;font-weight:800;line-height:1.1}
+.ct .l{font-size:13px;line-height:1.3}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.k1{background:var(--green)}.k2{background:var(--red)}.k3{background:transparent;border:2.5px solid var(--red)}.k4{background:var(--tint);border:1.5px solid color-mix(in srgb,var(--line) 30%,transparent)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(14px,1fr));gap:3px;margin-top:12px}
+.grid i{aspect-ratio:1;border-radius:3px;display:block}
+@media(max-width:600px){.big{grid-template-columns:minmax(0,1fr)}.cont{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+</style>
+<section class="lado">
+<h2 id="titulo">Resultado</h2>
+<div class="big">
+<div class="card ac"><div class="v" id="acc">–</div><div class="t">Acurácia</div><div class="q">De todas as decisões, quantas estavam certas?</div><div class="conta" id="accConta"></div></div>
+<div class="card rc"><div class="v" id="rec">–</div><div class="t">Recall</div><div class="q" id="recQ"></div><div class="conta" id="recConta"></div></div>
+</div>
+<p class="ver" id="ver"></p>
+<div class="cont" id="cont"></div>
+<div class="grid" id="grid" aria-hidden="true"></div>
+<p class="small" id="escala"></p>
+</section>
+</main>
+
+<style>
+.how{border-bottom:3px solid var(--line)}
+.how .in{max-width:1240px;margin:0 auto;padding:24px 16px 28px}
+.how h2{font-size:clamp(22px,3vw,28px)}
+.passos{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:14px}
+.pc{border:3px solid var(--line);border-radius:8px;padding:14px 16px}
+.pc.rc{border-color:var(--pinkink)}
+.pc h3{margin:0 0 8px;font-size:20px;font-weight:800}
+.pc ol{margin:0;padding-left:22px;display:grid;gap:10px}
+.pc li b{display:block}
+.pc .eq{font-size:18px;font-variant-numeric:tabular-nums}
+.pc .eq strong{background:var(--tint);color:var(--gdeep);padding:0 6px;border-radius:4px}
+.pc.rc .eq strong{background:var(--pink);color:var(--pinkink)}
+@media(max-width:760px){.passos{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="how"><div class="in">
+<h2>Como a conta foi feita</h2>
+<p class="small" style="margin:6px 0 0">Passo a passo, com os seus números.</p>
+<div class="passos"><div class="pc" id="passoAcc"></div><div class="pc rc" id="passoRec"></div></div>
+</div></section>
+
+<footer style="max-width:1240px;margin:0 auto;padding:16px 16px 32px" class="small">Acurácia = (culpados pegos + inocentes deixados em paz) ÷ total. Recall = culpados pegos ÷ culpados que existiam. O que você digita fica salvo só neste navegador.</footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pct=v=>(Math.round(v*10)/10).toLocaleString('pt-BR')+'%';
+const PRE=[
+ {b:'Segurança da festa',nome:'Segurança da festa',alvo:'ladrões',resto:'convidados',total:20,exist:4,pegos:4,acus:0},
+ {b:'Segurança preguiçoso',nome:'Segurança preguiçoso',alvo:'ladrões',resto:'convidados',total:100,exist:4,pegos:0,acus:0},
+ {b:'Segurança exagerado',nome:'Segurança exagerado',alvo:'ladrões',resto:'convidados',total:20,exist:4,pegos:4,acus:16},
+ {b:'Filtro de spam',nome:'Filtro de spam',alvo:'spams',resto:'e-mails normais',total:50,exist:5,pegos:4,acus:0},
+ {b:'Teste de dengue',nome:'Teste de dengue',alvo:'doentes',resto:'saudáveis',total:200,exist:20,pegos:15,acus:10},
+ {b:'Firewall',nome:'Firewall da empresa',alvo:'ataques',resto:'acessos normais',total:200,exist:10,pegos:9,acus:10},
+ {b:'Fraude no cartão',nome:'SVM de fraude no cartão',alvo:'fraudes',resto:'compras normais',total:500,exist:21,pegos:2,acus:0}
+];
+$('pre').innerHTML=PRE.map((p,i)=>`<button type="button" data-p="${i}">${esc(p.b)}</button>`).join('');
+const campos=['nome','alvo','resto','total','exist','pegos','acus'];
+function pôr(p){campos.forEach(k=>$(k).value=p[k]);calc()}
+function salvar(){try{localStorage.setItem('calc-acc-v1',JSON.stringify(Object.fromEntries(campos.map(k=>[k,$(k).value]))))}catch(e){}}
+function abrir(){try{const o=JSON.parse(localStorage.getItem('calc-acc-v1')||'null');if(o&&typeof o==='object'){campos.forEach(k=>{if(o[k]!==undefined)$(k).value=o[k]});return true}}catch(e){}return false}
+
+function limpar(msg){$('err').textContent=msg;['acc','rec'].forEach(id=>$(id).textContent='–');['accConta','recConta','ver','cont','grid','escala','passoAcc','passoRec'].forEach(id=>$(id).innerHTML='');$('ver').style.display='none'}
+
+function calc(){const A=$('alvo').value.trim()||'culpados',R=$('resto').value.trim()||'inocentes',N=$('nome').value.trim()||'Seu detector';
+ $('titulo').textContent=N;$('lgC').textContent=`Os ${A}`;$('lgI').textContent=`Os ${R}`;$('lbExist').textContent=`Quantos ${A} existiam`;$('lbPegos').textContent=`Quantos ${A} ele pegou`;$('lbAcus').textContent=`Quantos ${R} ele acusou por engano`;
+ $('recQ').textContent=`Dos ${A} que existiam, quantos ele pegou?`;
+ salvar();
+ const T=+$('total').value,C=+$('exist').value,P=+$('pegos').value,F=+$('acus').value;
+ const vazio=['total','exist','pegos','acus'].some(k=>$(k).value==='');
+ if(vazio)return limpar('Preencha os quatro números.');
+ if(![T,C,P,F].every(Number.isInteger)||T<1||C<0||P<0||F<0)return limpar('Use números inteiros, e o total precisa ser pelo menos 1.');
+ if(C>T)return limpar(`Não pode haver mais ${A} (${C}) do que o total de casos (${T}).`);
+ if(P>C)return limpar(`Ele não pode pegar mais ${A} (${P}) do que os que existiam (${C}).`);
+ const I=T-C;if(F>I)return limpar(`Só existem ${I} ${R}, então ele não pode acusar ${F} por engano.`);
+ $('err').textContent='';
+ const livres=I-F,acertos=P+livres,erros=(C-P)+F,acc=acertos/T*100,rec=C?P/C*100:null;
+ $('acc').textContent=pct(acc);$('rec').textContent=rec===null?'–':pct(rec);
+ $('accConta').innerHTML=`(${P} ${esc(A)} pegos + ${livres} ${esc(R)} em paz) ÷ ${T}<br>= ${acertos} ÷ ${T} = <b>${pct(acc)}</b>`;
+ $('recConta').innerHTML=C?`${P} ${esc(A)} pegos ÷ ${C} que existiam<br>= <b>${pct(rec)}</b>`:`Não existia nenhum ${esc(A)} para pegar, então não há recall.`;
+
+ const n=v=>v.toLocaleString('pt-BR',{maximumFractionDigits:4});
+ const li=(t,eq)=>`<li><b>${t}</b><span class="eq">${eq}</span></li>`;
+ $('passoAcc').innerHTML=`<h3>Acurácia</h3><ol>${[
+  li(`Quantos ${esc(R)} existiam?`,`total − ${esc(A)} = ${T} − ${C} = <strong>${I}</strong>`),
+  li(`Quantos ${esc(R)} ele deixou em paz (acertou)?`,`${I} − ${F} acusados por engano = <strong>${livres}</strong>`),
+  li('Quantas decisões certas no total?',`${P} ${esc(A)} pegos + ${livres} ${esc(R)} em paz = <strong>${acertos}</strong>`),
+  li('Dividir pelo total de casos',`${acertos} ÷ ${T} = <strong>${n(acertos/T)}</strong>`),
+  li('Multiplicar por 100 para virar porcentagem',`${n(acertos/T)} × 100 = <strong>${pct(acc)}</strong>`)
+ ].join('')}</ol><p class="small" style="margin:12px 0 0">E os erros: ${C-P} ${esc(A)} que escaparam + ${F} ${esc(R)} acusados = ${erros} erros. Acertos + erros = ${acertos} + ${erros} = ${T}, o total.</p>`;
+ $('passoRec').innerHTML=C?`<h3>Recall</h3><ol>${[
+  li(`Quantos ${esc(A)} existiam?`,`<strong>${C}</strong>`),
+  li(`Quantos ${esc(A)} ele pegou?`,`<strong>${P}</strong>`),
+  li('Dividir os pegos pelos que existiam',`${P} ÷ ${C} = <strong>${n(P/C)}</strong>`),
+  li('Multiplicar por 100 para virar porcentagem',`${n(P/C)} × 100 = <strong>${pct(rec)}</strong>`)
+ ].join('')}</ol><p class="small" style="margin:12px 0 0">Repare: o recall ignora os ${esc(R)}. Ele só olha os ${esc(A)}.</p>`:`<h3>Recall</h3><p>Não existia nenhum ${esc(A)} para pegar, então não dá para calcular o recall (seria dividir por zero).</p>`;
+ let v;
+ if(C&&P===0)v=`Não pegou nenhum dos ${A}. Mesmo com ${pct(acc)} de acurácia, esse detector é inútil.`;
+ else if(C&&acc>=90&&rec<50)v=`Cuidado: a acurácia alta engana. Ele deixou escapar ${C-P} de ${C} ${A}.`;
+ else if(C&&rec===100&&I&&F>I/2)v=`Pegou todos os ${A}, mas acusou ${F} ${R}. Exagerado: o alarme toca demais.`;
+ else if(C&&acc>=90&&rec>=90)v='Detector muito bom: acerta quase tudo e quase nada escapa.';
+ else if(C&&rec<70)v=`Atenção ao recall: ${C-P} ${A} passaram sem ser notados.`;
+ else v=`Acertou ${acertos} e errou ${erros} de ${T} casos.`;
+ $('ver').style.display='';$('ver').textContent=v;
+ const cats=[{n:P,c:'k1',l:`${A} pegos`,ok:1},{n:C-P,c:'k2',l:`${A} que escaparam`},{n:F,c:'k3',l:`${R} acusados por engano`},{n:livres,c:'k4',l:`${R} deixados em paz`,ok:1}];
+ $('cont').innerHTML=cats.map(k=>`<div class="ct"><div class="n">${k.n}</div><div class="l"><span class="sw ${k.c}"></span>${esc(k.l)} ${k.ok?'✓ acerto':'✗ erro'}</div></div>`).join('');
+ const M=T<=400?T:200;let q=cats.map(k=>Math.floor(k.n/T*M));let rest=M-q.reduce((a,b)=>a+b,0);const fr=cats.map((k,i)=>[k.n/T*M-q[i],i]).sort((a,b)=>b[0]-a[0]);for(let j=0;j<rest;j++)q[fr[j][1]]++;
+ cats.forEach((k,i)=>{if(k.n>0&&q[i]===0){q[i]=1;const big=q.indexOf(Math.max(...q));q[big]--}});
+ $('grid').innerHTML=cats.map((k,i)=>`<i class="${k.c}"></i>`.repeat(q[i])).join('');
+ $('escala').textContent=T<=400?`Cada quadradinho é um caso: são ${T}.`:`Com ${T} casos, cada quadradinho representa cerca de ${Math.round(T/200)} casos.`}
+
+$('form').addEventListener('input',calc);
+$('pre').addEventListener('click',e=>{const i=e.target.dataset.p;if(i!==undefined)pôr(PRE[+i])});
+if(abrir())calc();else pôr(PRE[1]);
+}
+</script>
+</body>
+</html>
