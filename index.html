@@ -39,41 +39,18 @@ header p{margin:8px 0 0;max-width:62ch;font-size:17px}
 
 <style>
 .intro{border-bottom:3px solid var(--line)}
-.intro .in{max-width:1240px;margin:0 auto;padding:24px 16px 28px}
-.intro h2{font-size:clamp(22px,3vw,28px)}
-.intro .sub{margin:6px 0 0;color:var(--soft)}
-.defs{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin-top:14px}
-.def{border:3px solid var(--line);border-radius:8px;padding:14px 16px;background:var(--tint)}
-.def.rc{background:var(--pink);color:var(--pinkink);border-color:var(--pinkink)}
-.def h3{margin:0;font-size:22px;font-weight:800}
-.def .perg{margin:4px 0 10px;font-weight:700;font-size:17px}
-.def p{margin:0 0 8px}
-.def p:last-child{margin-bottom:0}
-.def .form{font-weight:700;border-top:1.5px solid currentColor;padding-top:8px;margin-top:10px}
-.juntos{margin:16px 0 0;padding:12px 14px;border-radius:8px;background:var(--ink);color:var(--bg)}
-.juntos b{display:block;font-size:17px;margin-bottom:4px}
-@media(min-width:760px){.defs{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.intro .in{max-width:1240px;margin:0 auto;padding:12px 16px;display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.intro p{margin:0;font-size:15px;line-height:1.45}
+.intro .tag{display:inline-block;font-weight:800;padding:0 8px;border-radius:4px;margin-right:6px}
+.intro .ta{background:var(--tint);color:var(--gdeep)}
+.intro .tr{background:var(--pink);color:var(--pinkink)}
+.intro .aviso{color:var(--soft);font-size:14px}
+@media(min-width:760px){.intro .in{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.intro .aviso{grid-column:1/-1}}
 </style>
-<section class="intro" aria-labelledby="introT"><div class="in">
-<h2 id="introT">O que é acurácia e o que é recall?</h2>
-<p class="sub">Imagine um segurança na porta de uma festa. A tarefa dele é barrar os ladrões e deixar os convidados entrarem. Acurácia e recall são duas notas diferentes para o trabalho dele.</p>
-<div class="defs">
-<div class="def">
-<h3>Acurácia</h3>
-<p class="perg">De todas as decisões que ele tomou, quantas estavam certas?</p>
-<p>Conta os dois tipos de acerto: barrar um ladrão e deixar um convidado entrar. Depois divide pelo total de pessoas que passaram pela porta.</p>
-<p>É a nota geral. Responde "quantas vezes ele acertou?", mas não diz <em>em quê</em> ele acertou.</p>
-<p class="form">Acurácia = (ladrões barrados + convidados liberados) ÷ total de pessoas</p>
-</div>
-<div class="def rc">
-<h3>Recall</h3>
-<p class="perg">Dos ladrões que realmente estavam lá, quantos ele pegou?</p>
-<p>Olha só para os ladrões e ignora os convidados. Mede quanto do que importa encontrar ele de fato encontrou.</p>
-<p>Também é chamado de sensibilidade. Recall de 100% quer dizer que nenhum ladrão escapou.</p>
-<p class="form">Recall = ladrões barrados ÷ ladrões que existiam</p>
-</div>
-</div>
-<div class="juntos"><b>Por que olhar as duas?</b>Numa festa com 100 pessoas e só 4 ladrões, um segurança que deixa todo mundo entrar acerta 96 de 100 decisões: 96% de acurácia. Mas ele não pegou nenhum ladrão, então o recall é 0%. Quando o que você procura é raro, a acurácia sozinha engana. Teste isso no exemplo "Segurança preguiçoso" logo abaixo.</div>
+<section class="intro" aria-label="O que é acurácia e o que é recall"><div class="in">
+<p><span class="tag ta">Acurácia</span>De todas as decisões, quantas estavam certas? É a nota geral: conta os acertos dos dois lados.</p>
+<p><span class="tag tr">Recall</span>Dos culpados que existiam, quantos ele pegou? Olha só para o que precisava ser encontrado.</p>
+<p class="aviso">Por que as duas? Se o que você procura é raro, a acurácia engana: veja o exemplo "Segurança preguiçoso", com 96% de acurácia e 0% de recall.</p>
 </div></section>
 
 <style>
